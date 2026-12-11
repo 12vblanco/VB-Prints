@@ -46,26 +46,29 @@ function App() {
           background: "rgba(3, 3, 3, 0.85)",
           fontWeight: "500",
           alignItems: "center",
-          fontSize: "16px",
+          // Sizes shrink on small phones so the banner doesn't cover the page.
+          fontSize: "clamp(14px, 3.6vw, 16px)",
         }}
         buttonStyle={{
           borderRadius: "50px",
-          padding: "14px 28px",
-          fontSize: "16px",
+          padding: "clamp(8px, 2.2vw, 14px) clamp(18px, 5vw, 28px)",
+          margin: "clamp(6px, 2vw, 15px)",
+          fontSize: "clamp(14px, 3.6vw, 16px)",
           fontWeight: "700",
           background: "var(--bright)",
           color: "var(--dark)",
         }}
         declineButtonStyle={{
           borderRadius: "50px",
-          padding: "14px 28px",
-          fontSize: "16px",
+          padding: "clamp(8px, 2.2vw, 14px) clamp(18px, 5vw, 28px)",
+          margin: "clamp(6px, 2vw, 15px)",
+          fontSize: "clamp(14px, 3.6vw, 16px)",
           fontWeight: "700",
           background: "transparent",
           border: "2px solid var(--bright)",
           color: "var(--bright)",
         }}
-        contentStyle={{ textAlign: "left" }}
+        contentStyle={{ textAlign: "left", margin: "clamp(10px, 3vw, 15px)" }}
       >
         I&rsquo;d like to use Google Analytics cookies to see, anonymously, how visitors use this
         site. They are only set if you accept. More in my{" "}

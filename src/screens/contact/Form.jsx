@@ -125,7 +125,7 @@ const Figure = styled.figure`
   }
   /* Phones in landscape: keep the image within the short screen height (~70vh). */
   @media (orientation: landscape) and (max-height: 500px) {
-    width: min(54vw, 100vh);
+    width: min(45vw, 100vh);
   }
 
   /* Landscape frame with the portrait print turned 90° inside it.
@@ -153,11 +153,12 @@ const FromContainer = styled.div`
   width: 100%;
   padding: 0 1rem 2rem;
   @media (max-width: 640px) {
-    padding: 0 2rem 1rem;
+    padding: 0 1.25rem 1rem;
   }
-  /* Beside the image, size to the form so the pair stays centred. */
+  /* Beside the image: up to 30rem wide, and allowed to shrink on small screens. */
   @media (orientation: landscape) {
-    width: auto;
+    flex: 0 1 30rem;
+    min-width: 0;
     padding: 0 1rem;
   }
 `;
@@ -174,12 +175,11 @@ const H1 = styled.h1`
 const StyledForm = styled.form`
   display: flex;
   flex-direction: column;
+  width: 100%;
   max-width: 460px;
-  min-width: 300px;
   margin: 0 auto;
   @media (max-width: 640px) {
     max-width: 360px;
-    min-width: 300px;
   }
 `;
 
@@ -192,9 +192,6 @@ const Input = styled.input`
   outline: 0;
   font-size: 1.125rem;
   background: transparent;
-  @media (max-width: 640px) {
-    width: 94%;
-  }
 `;
 
 const StyledTextArea = styled.textarea`
@@ -208,9 +205,6 @@ const StyledTextArea = styled.textarea`
   background: transparent;
   resize: vertical;
   font-family: inherit;
-  @media (max-width: 640px) {
-    width: 94%;
-  }
 `;
 
 const Label = styled.label`
@@ -244,9 +238,6 @@ const CheckText = styled.span`
   text-align: left;
   font-size: 0.7rem;
   line-height: 1.5;
-  @media (max-width: 640px) {
-    width: 94%;
-  }
 `;
 
 const InputButton = styled.input`

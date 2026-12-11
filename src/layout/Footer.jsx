@@ -19,8 +19,10 @@ const FooterEl = styled.footer`
   width: 100%;
   display: flex;
   justify-content: center;
+  align-items: center;
   gap: 1rem;
-  padding: 0.4rem;
+  height: var(--footer-h);
+  padding: 0 0.4rem;
   background: #f4f7f8;
   color: black;
   font-size: 0.8125rem;

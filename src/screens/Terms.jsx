@@ -1,4 +1,5 @@
 import { NavLink } from "react-router-dom";
+import styled from "styled-components";
 import { resetCookieConsentValue } from "react-cookie-consent";
 import { CONSENT_COOKIE } from "../analytics";
 import MainContainer from "../components/MainContainer";
@@ -12,7 +13,7 @@ const resetConsent = () => {
 const TermsAndConditions = () => (
   <MainContainer>
     <StyledContainer>
-      <div style={{ marginTop: "2rem", maxWidth: "1040px", padding: "0 1rem" }}>
+      <Content>
         <h1>Terms and Conditions</h1>
         <p>
           Welcome to Victor Blanco Prints.
@@ -86,9 +87,30 @@ const TermsAndConditions = () => (
           </NavLink>
           .
         </p>
-      </div>
+      </Content>
     </StyledContainer>
   </MainContainer>
 );
+
+// Headings scale with the screen so they don't dominate small phones.
+const Content = styled.div`
+  max-width: 1040px;
+  margin-top: 2rem;
+  padding: 0 1.25rem;
+
+  h1 {
+    font-size: clamp(1.75rem, 6vw, 2.5rem);
+    line-height: 1.2;
+    margin-bottom: 0.75rem;
+  }
+  h3 {
+    font-size: clamp(1.1rem, 4vw, 1.35rem);
+    margin: 1.5rem 0 0.25rem;
+  }
+  p {
+    font-size: clamp(1rem, 3.5vw, 1.125rem);
+    line-height: 1.55;
+  }
+`;
 
 export default TermsAndConditions;

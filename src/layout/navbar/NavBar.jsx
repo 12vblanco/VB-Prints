@@ -88,6 +88,8 @@ const Name = styled.span`
   }
   @media (max-width: 610px) {
     font-size: 1.6rem;
+    /* The tight letter-spacing swallows the space at this size. */
+    word-spacing: 0.3em;
   }
 `;
 

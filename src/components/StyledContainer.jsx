@@ -8,12 +8,9 @@ const Div = styled.div`
   justify-content: center;
   align-items: center;
   max-width: 1920px;
-  padding-top: 4rem;
+  padding-top: 0.4rem;
   margin-bottom: 2rem;
 
-  @media (max-width: 1824px) {
-    padding-top: 0.4rem;
-  }
   @media (max-width: 1040px) {
     margin-top: 5rem;
   }

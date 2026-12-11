@@ -3,6 +3,7 @@
   --bright: #f4f7f8;
   --dark: #333333;
   --red: #f83636; /* Coral */
+  --footer-h: 2rem; /* height of the fixed footer */
 }
 
 * {
@@ -16,6 +17,11 @@ body {
   background: var(--bright);
   font-family: var(--main-font);
   color: var(--dark);
+}
+
+/* Keep the last content clear of the fixed footer. */
+main {
+  padding-bottom: var(--footer-h);
 }
 
 a {
