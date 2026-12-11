@@ -1,43 +1,37 @@
-/* eslint-disable react/prop-types */
-import { useState } from "react";
-
+import { useEffect, useState } from "react";
 import styled from "styled-components";
-import Cart from "./Cart";
 import NavMenu from "./NavMenu";
 
-const BurgerMenu = ({ handleShow, handleClose }) => {
-  const [$isOpen, setIsOpen] = useState(false);
-  const handleToggle = () => {
-    setIsOpen(!$isOpen);
-    handleClose();
-  };
+const BurgerMenu = () => {
+  const [isOpen, setIsOpen] = useState(false);
+  const closeMenu = () => setIsOpen(false);
 
-  const closeMenu = () => {
-    setIsOpen(false);
-  };
+  // Close with the Escape key.
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e) => e.key === "Escape" && setIsOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen]);
 
   return (
     <>
       <BurgerDiv>
-        <Cart handleShow={handleShow} />
-
         <BurgerIcon
-          className={$isOpen ? "open" : "closed"}
-          onClick={handleToggle}
+          type="button"
+          className={isOpen ? "open" : "closed"}
+          onClick={() => setIsOpen((v) => !v)}
+          aria-expanded={isOpen}
+          aria-controls="mobile-menu"
+          aria-label={isOpen ? "Close menu" : "Open menu"}
         >
-          <BurgerIconLines
-            className={$isOpen ? "open line-1" : "closed line1"}
-          />
-          <BurgerIconLines
-            className={$isOpen ? "open line-2" : "closed line2"}
-          />
-          <BurgerIconLines
-            className={$isOpen ? "open line-3" : "closed line3"}
-          />
+          <Line />
+          <Line />
+          <Line />
         </BurgerIcon>
       </BurgerDiv>
-      <BurgerToggled $isOpen={$isOpen}>
-        <NavMenu closeMenu={closeMenu} handleShow={handleShow} />
+      <BurgerToggled id="mobile-menu" $isOpen={isOpen}>
+        <NavMenu closeMenu={closeMenu} />
       </BurgerToggled>
     </>
   );
@@ -52,10 +46,11 @@ const BurgerDiv = styled.div`
   }
 `;
 
-const BurgerToggled = styled.div`
+const BurgerToggled = styled.ul`
   position: fixed;
   top: 6.875rem;
   right: ${({ $isOpen }) => ($isOpen ? "0" : "-100%")};
+  visibility: ${({ $isOpen }) => ($isOpen ? "visible" : "hidden")};
   width: 100%;
   height: calc(100vh - 6.875rem);
   background: var(--bright);
@@ -63,7 +58,9 @@ const BurgerToggled = styled.div`
   justify-content: center;
   align-items: center;
   flex-direction: column;
-  transition: right 0.4s ease-in-out;
+  transition:
+    right 0.4s ease-in-out,
+    visibility 0.4s;
   @media (max-width: 640px) {
     top: 6rem;
   }
@@ -72,105 +69,53 @@ const BurgerToggled = styled.div`
   }
 `;
 
-const BurgerIcon = styled.div`
+// Three bars that turn into an × when open.
+const BurgerIcon = styled.button`
   position: relative;
-  height: 3.125rem;
-  width: 3.125rem;
-  cursor: pointer;
+  width: 2.75rem;
+  height: 2.75rem;
   margin-top: 1rem;
   margin-left: 1.375rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
 
   @media (max-width: 410px) {
     margin-left: 0;
     margin-top: 0.8rem;
   }
 
-  &.open .line-1 {
-    position: absolute;
-    top: 1rem;
-    left: 0.625rem;
-    transform: rotate(-45deg) translate(1px, 8px);
+  &.open span:nth-child(1) {
+    transform: translateY(0.6rem) rotate(45deg);
   }
-
-  &.open .line-2 {
-    position: absolute;
-    left: 0.6rem;
-    top: 1.6875rem;
-    transform: rotate(45deg) translate(1px, -8px);
+  &.open span:nth-child(2) {
+    opacity: 0;
   }
-
-  &.open .line-3 {
-    background: transparent;
-    transform: translateX(70px);
-  }
-
-  &.closed .line1 {
-    position: absolute;
-    top: 0.75rem;
-    left: 1.5625rem;
-    border-radius: 30% 30% 0 0;
-    height: 0.375rem;
-  }
-  &.closed .line2 {
-    position: absolute;
-    top: 1.875rem;
-    left: 1.5625rem;
-    border-radius: 0 0 22% 22%;
-    height: 0.375rem;
-  }
-  &.closed .line3 {
-    background: var(--dark);
-    height: 0.3125rem;
+  &.open span:nth-child(3) {
+    transform: translateY(-0.6rem) rotate(-45deg);
   }
 `;
 
-const BurgerIconLines = styled.span`
+const Line = styled.span`
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  height: 0.375rem;
-  width: 2.5rem;
-  background-color: #333;
-  transition: all 0.3s ease-in-out;
-  transform: rotate(180deg);
-  @media (max-width: 350px) {
-    width: 2rem;
-  }
+  left: 0.375rem;
+  width: 2rem;
+  height: 0.25rem;
+  border-radius: 0.125rem;
+  background: var(--dark);
+  transition:
+    transform 0.3s ease-in-out,
+    opacity 0.2s ease-in-out;
 
-  &::before,
-  &::after,
-  &::nth-child(3) {
-    content: "";
-    position: absolute;
-    height: 0.25rem;
-    width: 1.875rem;
-    background-color: #333;
-    transition: all 0.3s ease-in-out;
+  &:nth-child(1) {
+    top: 0.65rem;
   }
-
-  &::before {
-    top: -0.5625rem;
-    left: 0;
-    border-radius: 50% 50% 0 0;
-    transform: ${(props) =>
-      props.$$isOpen
-        ? "rotate(-45deg) translate(4px, -4px)"
-        : "rotate(45deg) translate(-4px, 4px)"};
+  &:nth-child(2) {
+    top: 1.25rem;
   }
-
-  &::after {
-    top: 0.475rem;
-    left: 0;
-    border-radius: 0 0 50% 50%;
-    transform: rotate(45deg) translate(4px, 4px);
-  }
-
   &:nth-child(3) {
-    top: 1.325rem;
-    left: 9;
-    height: 0.225rem;
-    transform-origin: center;
+    top: 1.85rem;
   }
 `;
 

@@ -1,14 +1,46 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.ico`" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Victor Blanco Prints</title>
+    <title>Victor Blanco Prints · Woodblock prints of tree rings</title>
+    <meta
+      name="description"
+      content="Hand-made woodblock prints of tree rings by Victor Blanco, printed directly from sections of diseased or unsafe trees felled in Scotland."
+    />
+    <meta name="theme-color" content="#f4f7f8" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Victor Blanco Prints" />
+    <meta property="og:title" content="Victor Blanco Prints · Woodblock prints of tree rings" />
+    <meta
+      property="og:description"
+      content="Hand-made woodblock prints of tree rings, printed directly from the wood."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,700;0,900;1,500&display=swap"
+    />
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <div id="root"></div>
+
+    <!-- Static copy of the contact form so Netlify detects it at deploy time.
+         Keep the field names in sync with src/screens/contact/Form.jsx. -->
+    <form name="contact" netlify netlify-honeypot="bot-field" hidden>
+      <input type="text" name="name" />
+      <input type="email" name="email" />
+      <textarea name="message"></textarea>
+      <input type="checkbox" name="consent" />
+      <input name="bot-field" />
+    </form>
+
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

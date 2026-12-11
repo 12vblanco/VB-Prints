@@ -1,137 +1,75 @@
-/* eslint-disable react/prop-types */
-import { useState } from "react";
-import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
+import { useEffect, useId, useRef, useState } from "react";
 import { ImInfo } from "react-icons/im";
 import { Link } from "react-router-dom";
-import styled from "styled-components";
-import AddToButton from "../../components/AddToButton";
+import styled, { keyframes } from "styled-components";
+import Picture from "../../components/Picture";
 
-const Print = ({ handleShow, product }) => {
+const Print = ({ product, eager }) => {
   const [showInfo, setShowInfo] = useState(false);
-  const [isMouseOver, setIsMouseOver] = useState(false);
-  const [currentImgIndex, setCurrentImgIndex] = useState(0);
+  const leaveTimer = useRef();
+  const infoId = useId();
 
-  const handleMouseEnter = () => {
-    setIsMouseOver(true);
-  };
+  useEffect(() => () => clearTimeout(leaveTimer.current), []);
 
+  const handleMouseEnter = () => clearTimeout(leaveTimer.current);
   const handleMouseLeave = () => {
-    setTimeout(() => {
-      setIsMouseOver(false);
-      setShowInfo(false);
-    }, 1200);
-  };
-
-  const clickHandler = () => {
-    setTimeout(() => {
-      setShowInfo(!showInfo);
-    }, 100);
-  };
-
-  const handleNextImage = () => {
-    setCurrentImgIndex((prevIndex) =>
-      prevIndex === product.imgs.length - 1 ? 0 : prevIndex + 1
-    );
-  };
-
-  const handlePrevImage = () => {
-    setCurrentImgIndex((prevIndex) =>
-      prevIndex === 0 ? product.imgs.length - 1 : prevIndex - 1
-    );
+    leaveTimer.current = setTimeout(() => setShowInfo(false), 1200);
   };
 
   return (
-    <>
-      <CardDiv onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
-        <ImgDiv>
-          {/* <Arrows> */}
-          {/* Left Arrow */}
-          {/* <FaChevronLeft
-              style={{
-                color: isMouseOver ? "var(--dark)" : "transparent",
-                transition: "all .3s linear",
-                cursor: "pointer",
-              }}
-              onClick={handlePrevImage}
-            /> */}
-          {/* Right Arrow */}
-          {/* <FaChevronRight
-              style={{
-                color: isMouseOver ? "var(--dark)" : "transparent",
-                transition: "all .3s linear",
-                cursor: "pointer",
-              }}
-              onClick={handleNextImage}
-            />
-          </Arrows> */}
-          <Info
-            className="hover"
-            onClick={clickHandler}
-            style={{
-              color: isMouseOver ? "var(--dark)" : "var(--bright)",
-              transition: "all .5s linear",
-            }}
-          >
-            {product.id === "3" ? (
-              <ImInfo
-                onClick={clickHandler}
-                style={{
-                  color: isMouseOver ? "var(--bright)" : "transparent",
-                  transition: "all .5s linear",
-                }}
-              />
-            ) : (
-              <ImInfo
-                onClick={clickHandler}
-                style={{
-                  color: isMouseOver ? "var(--dark)" : "transparent",
-                  transition: "all .5s linear",
-                }}
-              />
-            )}
-          </Info>
-          {/* <Link to={product.link}> */}
-          <Link to={""}>
-            {showInfo && (
-              <Description
-                visible={showInfo}
-                style={{ whiteSpace: "pre-line" }}
-              >
-                {product.description}
-              </Description>
-            )}
-            <Img
-              src={product.imgs[currentImgIndex]}
-              alt="A product of tree rings"
-            />
-          </Link>
-        </ImgDiv>
-        <RowDiv>
-          <ColumnDiv>
-            <Name>{product.name}</Name>
-            <RowDiv style={{ width: "254px" }}>
-              <Format>{product.format}</Format>
-              <Price>£{product.price}</Price>
-            </RowDiv>
-          </ColumnDiv>
-
-          <AddToButton product={product} handleShow={handleShow}></AddToButton>
-        </RowDiv>
-      </CardDiv>
-    </>
+    <CardDiv onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
+      <ImgDiv>
+        <InfoButton
+          type="button"
+          onClick={() => setShowInfo((v) => !v)}
+          aria-expanded={showInfo}
+          aria-controls={infoId}
+          aria-label={`${showInfo ? "Hide" : "Show"} details for ${product.name}`}
+          $active={showInfo}
+        >
+          <ImInfo aria-hidden="true" />
+        </InfoButton>
+        {showInfo && (
+          <Description id={infoId}>
+            <p>{product.description}</p>
+            <Story>{product.story}</Story>
+          </Description>
+        )}
+        <Picture
+          src={product.img}
+          alt={`${product.name}, woodblock print of tree rings`}
+          sizes="(max-width: 360px) 300px, 340px"
+          className="print-img"
+          eager={eager}
+        />
+      </ImgDiv>
+      <Footer>
+        <Name>{product.name}</Name>
+        <Row>
+          <Format>{product.format}</Format>
+          <Enquire to={`/contact?print=${encodeURIComponent(product.name)}`}>Enquire</Enquire>
+        </Row>
+      </Footer>
+    </CardDiv>
   );
 };
+
+const fadeIn = keyframes`
+  from { opacity: 0; }
+  to { opacity: 1; }
+`;
 
 const CardDiv = styled.div`
   position: relative;
   width: 340px;
   height: 530px;
-  position: relative;
   overflow: hidden;
   border-radius: 5px;
   box-shadow: 0.1875rem 0.3125rem 1.125rem rgba(3, 3, 3, 0.5);
   transform: scale(0.95);
-  transition: box-shadow 0.7s, transform 0.5s;
+  transition:
+    box-shadow 0.7s,
+    transform 0.5s;
   &:hover {
     transform: scale(1);
     box-shadow: 0 3.75em 5em -1.875em rgba(0, 0, 0, 0.4);
@@ -143,104 +81,123 @@ const CardDiv = styled.div`
 `;
 
 const ImgDiv = styled.div`
+  position: relative;
   width: 100%;
   height: 444.5px;
   @media (max-width: 360px) {
     height: 380px;
   }
+
+  .print-img {
+    display: block;
+    border-radius: 4px 4px 0 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 `;
 
-const ColumnDiv = styled.div`
-  display: flex;
-  flex-direction: column;
-  padding-left: 0.5rem;
-  width: 100%;
+const InfoButton = styled.button`
+  position: absolute;
+  top: 0.6rem;
+  left: 0.6rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 1.9rem;
+  color: var(--dark);
+  background: rgba(244, 247, 248, 0.85);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: opacity 0.4s linear;
+
+  /* On devices with a mouse, reveal on hover; touch devices always see it. */
+  @media (hover: hover) {
+    opacity: ${({ $active }) => ($active ? 1 : 0)};
+    ${CardDiv}:hover &,
+    &:focus-visible {
+      opacity: 1;
+    }
+  }
 `;
-const RowDiv = styled.div`
+
+const Description = styled.div`
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow-y: auto;
+  white-space: pre-line;
+  background: rgba(238, 238, 237, 0.94);
+  font-size: 1rem;
+  font-weight: 500;
+  padding: 4rem 1.25rem 1.5rem;
+  border-radius: 4px 4px 0 0;
+  animation: ${fadeIn} 0.4s ease;
+
+  p {
+    font-size: inherit;
+  }
+  @media (max-width: 360px) {
+    font-size: 0.875rem;
+  }
+`;
+
+const Story = styled.p`
+  margin-top: 1.25rem;
+  font-weight: 300;
+`;
+
+const Footer = styled.div`
+  padding: 0.3rem 0.75rem 0 0.5rem;
+`;
+
+const Row = styled.div`
   display: flex;
-  width: 100%;
   align-items: center;
   justify-content: space-between;
-`;
-
-const Img = styled.img`
-  border-radius: 4px 4px 0 0;
-  width: 100%;
-  height: 100%;
-  cursor: pointer;
+  gap: 0.5rem;
+  margin-top: 0.15rem;
 `;
 
 const Name = styled.h2`
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   letter-spacing: -0.03rem;
   font-size: 1.3rem;
   font-style: italic;
   font-weight: 500;
-  z-index: 123;
   @media (max-width: 360px) {
     font-size: 1.2rem;
   }
 `;
-const Format = styled.h4`
+
+const Format = styled.p`
   font-size: 0.95rem;
   font-weight: 300;
-  z-index: 123;
   @media (max-width: 360px) {
     font-size: 0.9rem;
   }
 `;
 
-const Price = styled.span`
-  font-size: 1.5rem;
-  margin-top: -6px;
-  position: relative;
-  font-weight: 500;
-  color: var(--red);
-  @media (max-width: 360px) {
-    font-size: 1rem;
+const Enquire = styled(Link)`
+  flex-shrink: 0;
+  padding: 0.25rem 0.75rem;
+  border: 0.15rem solid var(--dark);
+  border-radius: 1.2rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  transition:
+    color 0.2s,
+    border-color 0.2s;
+  &:hover,
+  &:focus-visible {
+    color: var(--red);
+    border-color: var(--red);
   }
-`;
-
-const Info = styled.div`
-  position: absolute;
-  font-size: 2.6rem;
-  margin: 0.6rem;
-  z-index: 234;
-  cursor: pointer;
-  @media (max-width: 360px) {
-    font-size: 2;
-  }
-`;
-
-const Description = styled.div`
-  width: 100%;
-  height: 100%;
-  background: rgba(238, 238, 237, 0.9);
-  position: absolute;
-  opacity: ${(props) => (props.visible ? 1 : 0)};
-  left: 50%;
-  transform: translate(-50%);
-  font-size: 1.1rem;
-  font-weight: 500;
-  padding: 4.2rem 1.25rem 3.9rem 1.25rem;
-  border-radius: 4px 4px 0px 0px;
-  transition: opacity 5s ease;
-  @media (max-width: 360px) {
-    font-size: 0.7;
-  }
-`;
-
-const Arrows = styled.div`
-  position: absolute;
-  width: 100%;
-  height: fit-content;
-  top: 76%;
-  left: 0%;
-  transform: translate(-50% -50%);
-  display: flex;
-  justify-content: space-between;
-  padding: 0 0.25rem;
-  cursor: pointer;
-  font-size: 1.8rem;
 `;
 
 export default Print;

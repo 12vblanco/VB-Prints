@@ -1,4 +1,9 @@
 [build]
   publish = "dist"
   command = "npm run build"
-  functions = "src/functions"
+
+# Hashed build assets never change, so cache them for a year.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

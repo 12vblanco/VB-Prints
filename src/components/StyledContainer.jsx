@@ -1,9 +1,6 @@
 import styled from "styled-components";
 
-const StyledContainer = (props) => {
-  // eslint-disable-next-line react/prop-types
-  return <Div>{props.children}</Div>;
-};
+const StyledContainer = ({ children }) => <Div>{children}</Div>;
 
 const Div = styled.div`
   display: flex;

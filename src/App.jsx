@@ -1,78 +1,94 @@
-import React from "react";
-import CookieConsent from "react-cookie-consent";
-import { Route, BrowserRouter as Router, Routes } from "react-router-dom";
-import styled from "styled-components";
-import CartProvider from "./components/CartContext";
+import { useEffect } from "react";
+import CookieConsent, { getCookieConsentValue } from "react-cookie-consent";
+import {
+  Link,
+  Navigate,
+  Route,
+  BrowserRouter as Router,
+  Routes,
+  useLocation,
+} from "react-router-dom";
+import { CONSENT_COOKIE, loadAnalytics, trackPageView } from "./analytics";
 import Footer from "./layout/Footer";
 import Navbar from "./layout/navbar/NavBar";
-import Success from "./screens/Success";
+import NotFound from "./screens/NotFound";
 import Terms from "./screens/Terms";
 import Bio from "./screens/bio/Bio";
 import Contact from "./screens/contact/Contact";
 import Home from "./screens/home/Home";
 
-function scrollToTop() {
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth",
-  });
+if (getCookieConsentValue(CONSENT_COOKIE) === "true") loadAnalytics();
+
+// Scroll to the top and record a page view on every route change.
+function RouteChange() {
+  const { pathname, search } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    trackPageView();
+  }, [pathname, search]);
+  return null;
 }
 
 function App() {
-  React.useEffect(() => {
-    scrollToTop();
-  }, []);
   return (
-    <CartProvider>
-      <Router>
-        <CookieConsent
-          containerClasses="cookie_container"
-          style={{
-            background: "rgba(3, 3, 3, 0.8)",
-            fontWeight: "500",
-            height: "fit-content",
-            alignItems: "center",
-            fontSize: "16px",
-            paddingBottom: "2px",
-          }}
-          buttonStyle={{
-            borderRadius: "50px",
-            padding: "20px 32px",
-            fontSize: "16px",
-            fontWeight: "700",
-            background: "var(--bright)",
-            color: "var(--dark)",
-            marginBottom: "22px",
-          }}
-          contentStyle={{
-            textAlign: "left",
-            marginBottom: "22px",
-          }}
-        >
-          This website uses cookies and third party software to monitor traffic
-          anonymously and improve user experience. For more info read my{" "}
-          <Span style={{ color: "var(--red)" }}>
-            <a href="/terms" aria-label="Visit Victor Blanco's Terms Page">
-              terms & conditions
-            </a>
-          </Span>
-        </CookieConsent>
-        <Navbar />
+    <Router>
+      <RouteChange />
+      <CookieConsent
+        cookieName={CONSENT_COOKIE}
+        enableDeclineButton
+        buttonText="Accept"
+        declineButtonText="Decline"
+        onAccept={() => {
+          loadAnalytics();
+          trackPageView();
+        }}
+        style={{
+          background: "rgba(3, 3, 3, 0.85)",
+          fontWeight: "500",
+          alignItems: "center",
+          fontSize: "16px",
+        }}
+        buttonStyle={{
+          borderRadius: "50px",
+          padding: "14px 28px",
+          fontSize: "16px",
+          fontWeight: "700",
+          background: "var(--bright)",
+          color: "var(--dark)",
+        }}
+        declineButtonStyle={{
+          borderRadius: "50px",
+          padding: "14px 28px",
+          fontSize: "16px",
+          fontWeight: "700",
+          background: "transparent",
+          border: "2px solid var(--bright)",
+          color: "var(--bright)",
+        }}
+        contentStyle={{ textAlign: "left" }}
+      >
+        I&rsquo;d like to use Google Analytics cookies to see, anonymously, how visitors use this
+        site. They are only set if you accept. More in my{" "}
+        <Link to="/terms" style={{ color: "var(--red)" }}>
+          terms &amp; conditions
+        </Link>
+        .
+      </CookieConsent>
+      <Navbar />
 
+      <main>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/home" element={<Home />} />
+          <Route path="/home" element={<Navigate to="/" replace />} />
           <Route path="/bio" element={<Bio />} />
           <Route path="/contact" element={<Contact />} />
-          <Route path="/terms" element={<Terms scrollToTop={scrollToTop} />} />
-          <Route path="/success" element={<Success />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
-        <Footer scrollToTop={scrollToTop} />
-      </Router>
-    </CartProvider>
+      </main>
+      <Footer />
+    </Router>
   );
 }
-
-const Span = styled.span``;
 
 export default App;

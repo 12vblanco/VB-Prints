@@ -1,42 +1,31 @@
 import { NavLink } from "react-router-dom";
 import styled from "styled-components";
 
-const Footer = () => {
-  return (
-    <>
-      <FooterDiv>
-        <Div>
-          <NavLink to="/contact" className={"copy"}>
-            Victor Blanco 2019 -{new Date().getFullYear()} &copy;
-            <span>&nbsp;&nbsp;</span>
-          </NavLink>
-          <NavLink to="/terms" className={"terms"}>
-            {" "}
-            Terms & conditions
-          </NavLink>{" "}
-          <span>&nbsp;</span>
-        </Div>
-      </FooterDiv>
-    </>
-  );
-};
+const Footer = () => (
+  <FooterEl>
+    <NavLink to="/contact" className="copy">
+      &copy; Victor Blanco 2019&ndash;{new Date().getFullYear()}
+    </NavLink>
+    <NavLink to="/terms" className="terms">
+      Terms &amp; conditions
+    </NavLink>
+  </FooterEl>
+);
 
-const FooterDiv = styled.div`
+const FooterEl = styled.footer`
   position: fixed;
   left: 0;
   bottom: 0;
   width: 100%;
-  background: #f4f7f8;
-  color: white;
-  text-align: center;
-  z-index: 24;
-`;
-const Div = styled.div`
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
   padding: 0.4rem;
   background: #f4f7f8;
-  font-size: 0.8125rem;
   color: black;
+  font-size: 0.8125rem;
   font-weight: 500;
+  z-index: 24;
 `;
 
 export default Footer;
